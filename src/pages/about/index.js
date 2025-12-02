@@ -65,18 +65,10 @@ const AboutDefault = () => {
           submitt
         </button> */}
       </div>
-      {/* <FormCreate /> */}
       <ToDoApp />
     </>
   );
 };
-
-// export const FirstSendData = () => {
-//   return (
-
-//   );
-// };
-
 export const ProductComponent = ({ item }) => {
   return (
     <div className="col-md-4 mb-3 shadow-lg h-100">

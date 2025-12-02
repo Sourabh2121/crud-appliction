@@ -32,16 +32,16 @@ const ToDoApp = () => {
     }
   };
   // get data
-  const fetchCards = async () => {
+  const fetchCards = async (authToken) => {
     try {
       const data = await fetch("http://localhost:5000/items", {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${authToken}`,
         },
       });
+
       const res = await data.json();
       settTotalCard(res);
-      console.log(res);
     } catch (error) {
       console.log(error);
     }
@@ -51,16 +51,28 @@ const ToDoApp = () => {
     try {
       const res = await fetch(`http://localhost:5000/items/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           title: firstName,
+          description: comment,
         }),
       });
 
-      await res.json();
-      fetchCards();
+      if (!res.ok) return;
+      settTotalCard((prev) =>
+        prev.map((item) =>
+          item._id === id
+            ? { ...item, title: firstName, description: comment }
+            : item
+        )
+      );
+
       setEditId(null);
       setFirstName("");
+      setComment("");
     } catch (error) {
       console.log(error);
     }
@@ -68,92 +80,136 @@ const ToDoApp = () => {
 
   const deleteCard = async (id) => {
     try {
-      await fetch(`http://localhost:5000/items/${id}`, {
+      const res = await fetch(`http://localhost:5000/items/${id}`, {
         method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
       });
-      fetchCards();
+
+      if (res.ok) {
+        settTotalCard((prev) => prev.filter((item) => item._id !== id));
+      }
     } catch (error) {
       console.log(error);
     }
   };
+  const handleLogout = () => {
+    localStorage.clear();
+    setToken(null);
+    window.location.href = "/";
+  };
 
   useEffect(() => {
-    setToken(localStorage.getItem("token"));
-    fetchCards();
+    const storedToken = localStorage.getItem("token");
+    setToken(storedToken);
+
+    if (storedToken) {
+      fetchCards(storedToken);
+    }
   }, [refreshItems]);
+
   return (
-    <div className="container">
-      <div className="row">
-        <div class="col-md-6 mb-3">
-          <label class="form-label">Title</label>
-          <input
-            type="text"
-            class="form-control"
-            placeholder="Enter your name"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-          />
-        </div>
-        <div class="col-12 mb-3">
-          <label class="form-label">Description</label>
-          <textarea
-            class="form-control"
-            rows="3"
-            placeholder="Enter your comment"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          ></textarea>
-        </div>
-        <div class="col-12 mb-3">
-          {!editId ? (
-            <button onClick={() => addCrud()} className="btn btn-success">
-              submit
-            </button>
-          ) : (
-            <button
-              onClick={() => updateCrud(editId)}
-              className="btn btn-success"
-            >
-              Update
-            </button>
-          )}
+    <div className="container py-4">
+      <div className="d-flex justify-content-end p-3">
+        <button className="btn btn-danger" onClick={handleLogout}>
+          Logout
+        </button>
+      </div>
+      {/* Form Section */}
+      <div className="row justify-content-center add-cards">
+        <div className="col-md-8">
+          <div className="card shadow-sm border-0 mb-4">
+            <div className="card-body">
+              <h4 className="mb-3 text-center fw-bold text-primary">
+                Add / Update Card
+              </h4>
+
+              <div className="row">
+                <div className="col-md-12 mb-3">
+                  <label className="form-label fw-semibold">Title</label>
+                  <input
+                    type="text"
+                    className="form-control w-100"
+                    placeholder="Enter title"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                  />
+                </div>
+
+                <div className="col-12 mb-3">
+                  <label className="form-label fw-semibold">Description</label>
+                  <textarea
+                    className="form-control"
+                    rows="3"
+                    placeholder="Write description..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                  ></textarea>
+                </div>
+
+                <div className="col-12 text-end">
+                  {!editId ? (
+                    <button
+                      onClick={() => addCrud()}
+                      className="btn btn-primary px-4"
+                    >
+                      Submit
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => updateCrud(editId)}
+                      className="btn btn-warning px-4"
+                    >
+                      Update
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Card Section */}
       <div className="row">
         {totalCard.length > 0 ? (
-          totalCard.map((item, index) => {
-            return (
-              <div className="col-md-4 mb-3" key={item?._id}>
-                <div className="card p-3 shadow-lg h-100">
-                  <div className="d-flex card-header justify-content-between">
-                    <h5>{item?.title}</h5>
-                    <button
-                      className="btn btn-info"
-                      onClick={() => {
-                        setEditId(item._id);
-                        setFirstName(item.title);
-                      }}
-                    >
-                      edit
-                    </button>
-                  </div>
-                  <div className="card-body">
-                    <h6>{item?.description}</h6>
-                  </div>
+          totalCard.map((item) => (
+            <div className="col-md-4 mb-4" key={item?._id}>
+              <div className="card shadow-sm border-0 h-100">
+                <div className="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                  <h5 className="mb-0">{item?.title}</h5>
+
                   <button
-                    className="btn btn-danger"
+                    className="btn btn-sm btn-outline-primary"
                     onClick={() => {
-                      deleteCard(item._id);
+                      setEditId(item._id);
+                      setFirstName(item.title);
+                      setComment(item.description);
                     }}
                   >
-                    delete
+                    Edit
+                  </button>
+                </div>
+
+                <div className="card-body">
+                  <p className="text-muted mb-0">{item?.description}</p>
+                </div>
+
+                <div className="card-footer bg-white border-0 text-end">
+                  <button
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={() => deleteCard(item._id)}
+                  >
+                    Delete
                   </button>
                 </div>
               </div>
-            );
-          })
+            </div>
+          ))
         ) : (
-          <p>No cards available</p>
+          <p className="text-center text-muted">No cards available</p>
         )}
       </div>
     </div>

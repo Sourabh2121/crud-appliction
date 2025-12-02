@@ -33,7 +33,6 @@ export const useToDo = () => {
         body: JSON.stringify({
           username: userName,
           password: password,
-          confirmPassword: conPassword,
         }),
       });
 
@@ -41,12 +40,11 @@ export const useToDo = () => {
       console.log(data);
       if (data?.status === 200) {
         toast.success(data?.message);
+        window.location.href = "/about";
       } else {
         toast.error(data?.message);
       }
       localStorage.setItem("token", data?.token);
-      toast.success(data?.message);
-      window.location.href = "/about";
     } catch (error) {
       toast.error(error);
     }
@@ -81,9 +79,13 @@ export const useToDo = () => {
       });
 
       const data = await res.json();
-      toast.success(data?.message);
+      if (data?.status === 200) {
+        toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
+      }
     } catch (error) {
-      toast.error(error);
+      console.log(error);
     }
   };
   return {
