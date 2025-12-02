@@ -1,0 +1,75 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Manrope", sans-serif !important;
+}
+.cursor-pointer {
+  cursor: pointer;
+}
+.auth-page {
+  height: 100vh;
+  background-color: #001232;
+  .login-page {
+    background-color: #283e54;
+    border-radius: 12px;
+    box-shadow: 0px 3px 6px #00000029;
+    min-width: 70%;
+    margin: auto;
+    padding: 24px;
+    color: #fff;
+    .profile {
+      margin: auto;
+      margin-top: -70px;
+    }
+  }
+}
+.form-label {
+  font-size: 12px;
+  color: #fff;
+  line-height: 16px;
+  margin-bottom: 6px;
+}
+.form-control::placeholder {
+  color: #fbfcfb;
+}
+.form-control {
+  background-color: #5c6e7d;
+  border-radius: 8px;
+  color: #fbfcfb;
+  font-size: 15px;
+  line-height: 22px;
+  margin-bottom: 16px;
+  border-color: #5c6e7d;
+}
+.login-signup {
+  background-color: #377bbe;
+  padding: 8px 12px;
+  width: 100%;
+  border-color: #377bbe;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+  border-radius: 12px;
+  border: none;
+}
+.label {
+  color: #fff;
+  font-size: 13px;
+}
+.input-wrapper {
+  position: relative;
+}
+
+.eye-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 20px;
+  color: #fff;
+}
