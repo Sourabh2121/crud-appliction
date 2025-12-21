@@ -27,18 +27,21 @@ export const useToDo = () => {
     if (err) return toast.error(err);
 
     try {
-      const res = await fetch("http://localhost:5000/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: userName,
-          password: password,
-        }),
-      });
+      const res = await fetch(
+        "https://crud-appliction-backend.vercel.app/auth/login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: userName,
+            password: password,
+          }),
+        }
+      );
 
       const data = await res.json();
       console.log(data);
-      if (data?.status === 200) {
+      if (data?.status) {
         toast.success(data?.message);
         window.location.href = "/about";
       } else {
@@ -68,18 +71,21 @@ export const useToDo = () => {
     toast.error("");
 
     try {
-      const res = await fetch("http://localhost:5000/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: userName,
-          password: password,
-          confirmPassword: conPassword,
-        }),
-      });
+      const res = await fetch(
+        "https://crud-appliction-backend.vercel.app/auth/register",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: userName,
+            password: password,
+            confirmPassword: conPassword,
+          }),
+        }
+      );
 
       const data = await res.json();
-      if (data?.status === 200) {
+      if (data?.status) {
         toast.success(data?.message);
       } else {
         toast.error(data?.message);

@@ -13,17 +13,20 @@ const ToDoApp = () => {
   //   post data
   const addCrud = async () => {
     try {
-      const sendFormData = await fetch(`http://localhost:5000/items`, {
-        method: "post",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          title: firstName,
-          description: comment,
-        }),
-      });
+      const sendFormData = await fetch(
+        `https://crud-appliction-backend.vercel.app/items`,
+        {
+          method: "post",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: firstName,
+            description: comment,
+          }),
+        }
+      );
       setRefreshItems(!refreshItems);
       setFirstName("");
       setComment("");
@@ -34,11 +37,14 @@ const ToDoApp = () => {
   // get data
   const fetchCards = async (authToken) => {
     try {
-      const data = await fetch("http://localhost:5000/items", {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
-      });
+      const data = await fetch(
+        "https://crud-appliction-backend.vercel.app/items",
+        {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
+        }
+      );
 
       const res = await data.json();
       settTotalCard(res);
@@ -49,17 +55,20 @@ const ToDoApp = () => {
 
   const updateCrud = async (id) => {
     try {
-      const res = await fetch(`http://localhost:5000/items/${id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          title: firstName,
-          description: comment,
-        }),
-      });
+      const res = await fetch(
+        `https://crud-appliction-backend.vercel.app/items/${id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: firstName,
+            description: comment,
+          }),
+        }
+      );
 
       if (!res.ok) return;
       settTotalCard((prev) =>
@@ -80,13 +89,16 @@ const ToDoApp = () => {
 
   const deleteCard = async (id) => {
     try {
-      const res = await fetch(`http://localhost:5000/items/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const res = await fetch(
+        `https://crud-appliction-backend.vercel.app/items/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       if (res.ok) {
         settTotalCard((prev) => prev.filter((item) => item._id !== id));
